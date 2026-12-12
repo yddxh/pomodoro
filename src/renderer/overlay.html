@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'" />
+  <title>休息时间</title>
+  <style>
+    :root {
+      --accent: #30a46c;
+      --text: #f0f1f4;
+      --muted: #a6aab5;
+      --card: rgba(27, 28, 32, 0.85);
+      --border: rgba(255, 255, 255, 0.12);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
+    html, body {
+      width: 100%;
+      height: 100%;
+      background: rgba(12, 13, 17, 0.84);
+      backdrop-filter: blur(8px);
+      color: var(--text);
+      font-family: "Segoe UI", "Microsoft YaHei", sans-serif;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .card {
+      width: 460px;
+      padding: 36px 32px;
+      border-radius: 20px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+    }
+    .phase {
+      font-size: 14px;
+      font-weight: 600;
+      padding: 4px 14px;
+      border-radius: 999px;
+      background: color-mix(in srgb, var(--accent) 22%, transparent);
+      color: var(--accent);
+    }
+    .time {
+      font-size: 72px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 2px;
+      line-height: 1;
+    }
+    .tip {
+      font-size: 15px;
+      color: var(--muted);
+      line-height: 1.5;
+      max-width: 380px;
+    }
+    .actions {
+      display: flex;
+      gap: 12px;
+      margin-top: 8px;
+    }
+    button {
+      height: 40px;
+      padding: 0 20px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button:hover:not(:disabled) {
+      background: rgba(255, 255, 255, 0.16);
+    }
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+    button.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+    .hint {
+      font-size: 12px;
+      color: var(--muted);
+      opacity: 0.75;
+    }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div id="card" class="card hidden">
+    <div id="phaseLabel" class="phase">长休</div>
+    <div id="timeLabel" class="time">15:00</div>
+    <div id="tipLabel" class="tip"></div>
+    <div class="actions">
+      <button id="postponeBtn">推迟 5 分钟</button>
+      <button id="endBtn" class="primary">提前结束</button>
+    </div>
+    <div id="escHint" class="hint">按 Esc 暂关遮罩（后台继续计时）</div>
+  </div>
+  <script src="../shared/strings.js"></script>
+  <script src="./overlay.js"></script>
+</body>
+</html>

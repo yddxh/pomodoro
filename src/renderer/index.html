@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>番茄钟</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body data-phase="focus" data-theme="dark">
+  <div id="miniAccent"></div>
+
+  <header id="titlebar">
+    <div class="title-left">
+      <span id="phaseBadge" class="phase-badge">专注</span>
+      <span id="statusText" class="status-text">准备就绪</span>
+    </div>
+    <div class="title-actions">
+      <button id="pinBtn" class="icon-btn" title="窗口置顶">📌</button>
+      <button id="miniBtn" class="icon-btn" title="迷你模式">⇲</button>
+      <button id="minBtn" class="icon-btn" title="隐藏到托盘">—</button>
+      <button id="closeBtn" class="icon-btn close" title="隐藏到托盘">×</button>
+    </div>
+  </header>
+
+  <main id="content">
+    <section id="view-timer" class="view active">
+      <div id="idleBanner" class="idle-banner hidden">
+        <span id="idleBannerText"></span>
+        <div class="idle-banner-actions">
+          <button id="idleContinueBtn" class="mini-pill primary">继续</button>
+          <button id="idleRestartBtn" class="mini-pill">重开</button>
+        </div>
+      </div>
+
+      <div id="intentWrap" class="intent-wrap">
+        <input id="intentInput" type="text" maxlength="60" placeholder="这个番茄要做什么？（可选）" />
+      </div>
+
+      <div id="ringWrap" class="ring-wrap" title="双击切换迷你模式">
+        <svg class="ring-svg" viewBox="0 0 200 200">
+          <circle class="ring-track" cx="100" cy="100" r="86" />
+          <circle id="ring" class="ring-progress" cx="100" cy="100" r="86" />
+        </svg>
+        <div class="ring-center">
+          <div id="time" class="time-display">25:00</div>
+          <div id="cycleLabel" class="cycle-label">第 1/4 个</div>
+          <div id="cycleDots" class="cycle-dots"></div>
+        </div>
+      </div>
+
+      <div id="tipBox" class="tip-box hidden">
+        <div id="tipText" class="tip-text"></div>
+        <button id="postponeBtn" class="postpone-btn">推迟 5 分钟</button>
+      </div>
+
+      <div class="controls">
+        <button id="resetBtn" class="ctrl-btn secondary">重置</button>
+        <button id="startBtn" class="ctrl-btn primary">开始</button>
+        <button id="skipBtn" class="ctrl-btn secondary">跳过</button>
+      </div>
+    </section>
+
+    <section id="view-stats" class="view">
+      <div class="stats-hero">
+        <div id="todaySummary" class="today-summary">今日 0 个番茄 · 共 0 分钟</div>
+        <div id="streakBadge" class="streak-badge">连续打卡 0 天</div>
+      </div>
+
+      <div class="stats-card">
+        <div class="card-title">最近 7 天</div>
+        <div id="weekChart" class="week-chart"></div>
+      </div>
+
+      <div class="stats-card">
+        <div class="card-title">最近 12 周</div>
+        <div id="heatmapGrid" class="heatmap-grid"></div>
+      </div>
+
+      <div class="stats-card">
+        <div class="card-title">今日记录</div>
+        <div id="intentList" class="intent-list"></div>
+      </div>
+    </section>
+
+    <section id="view-settings" class="view">
+      <div class="settings-group">
+        <div class="group-title">计时设置</div>
+        <label class="setting-row">
+          <span>专注时长（分钟）</span>
+          <input id="set-focusMin" type="number" min="1" max="180" />
+        </label>
+        <label class="setting-row">
+          <span>短休时长（分钟）</span>
+          <input id="set-shortMin" type="number" min="1" max="180" />
+        </label>
+        <label class="setting-row">
+          <span>长休时长（分钟）</span>
+          <input id="set-longMin" type="number" min="1" max="180" />
+        </label>
+        <label class="setting-row">
+          <span>长休间隔（个番茄）</span>
+          <input id="set-longEvery" type="number" min="1" max="12" />
+        </label>
+        <label class="setting-row">
+          <span>阶段结束后自动开始</span>
+          <input id="set-autoStartNext" type="checkbox" />
+        </label>
+      </div>
+
+      <div class="settings-group">
+        <div class="group-title">提醒方式</div>
+        <label class="setting-row">
+          <span>Windows 系统通知</span>
+          <input id="set-notify" type="checkbox" />
+        </label>
+        <label class="setting-row">
+          <span>提示音</span>
+          <input id="set-sound" type="checkbox" />
+        </label>
+        <div class="setting-row">
+          <span>提示音量</span>
+          <div class="volume-wrap">
+            <input id="set-volume" type="range" min="0" max="1" step="0.05" />
+            <button id="testSoundBtn" class="mini-pill">试听</button>
+          </div>
+        </div>
+        <label class="setting-row">
+          <span>结束时弹到前台并闪烁</span>
+          <input id="set-bringToFront" type="checkbox" />
+        </label>
+        <label class="setting-row">
+          <span>窗口置顶</span>
+          <input id="set-alwaysOnTop" type="checkbox" />
+        </label>
+      </div>
+
+      <div class="settings-group">
+        <div class="group-title">智能与休息</div>
+        <label class="setting-row">
+          <span>空闲 / 锁屏自动暂停专注</span>
+          <input id="set-idleDetect" type="checkbox" />
+        </label>
+        <label class="setting-row">
+          <span>空闲阈值（分钟）</span>
+          <input id="set-idleMin" type="number" min="1" max="60" />
+        </label>
+        <label class="setting-row">
+          <span>全屏休息遮罩</span>
+          <select id="set-breakOverlay">
+            <option value="off">关闭</option>
+            <option value="long">仅长休</option>
+            <option value="all">所有休息</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="settings-group">
+        <div class="group-title">外观主题</div>
+        <label class="setting-row">
+          <span>主题配色</span>
+          <select id="set-theme">
+            <option value="dark">默认深色</option>
+            <option value="light">浅色</option>
+            <option value="nord">Nord</option>
+            <option value="dracula">Dracula</option>
+            <option value="catppuccin">Catppuccin Mocha</option>
+          </select>
+        </label>
+        <label class="setting-row">
+          <span>跟随系统浅色 / 深色</span>
+          <input id="set-followSystem" type="checkbox" />
+        </label>
+      </div>
+    </section>
+  </main>
+
+  <nav id="tabBar">
+    <button class="tab-btn active" data-tab="timer">⏱ 计时</button>
+    <button class="tab-btn" data-tab="stats">📊 统计</button>
+    <button class="tab-btn" data-tab="settings">⚙ 设置</button>
+  </nav>
+
+  <script src="../shared/themes.js"></script>
+  <script src="../shared/tips.js"></script>
+  <script src="../shared/strings.js"></script>
+  <script src="./renderer.js"></script>
+</body>
+</html>
